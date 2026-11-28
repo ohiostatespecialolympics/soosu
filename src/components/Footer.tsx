@@ -1,57 +1,45 @@
 import { Instagram, Linkedin, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
     <footer className="bg-foreground text-background mt-auto" role="contentinfo">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="px-5 sm:px-8 md:px-12 py-14 sm:py-16">
+        <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
           <div>
-            <h3 className="font-oswald text-xl font-bold mb-4">
+            <h3 className="font-display text-2xl font-medium tracking-tight mb-4">
               Special Olympics at OSU
             </h3>
-            <p className="font-montserrat text-sm text-background/80">
-              Empowering Athletes. Building Inclusion. Celebrating Ability.
+            <p className="font-montserrat text-sm text-background/70 leading-relaxed">
+              A student chapter of Special Olympics Ohio — practices, competitions, and showing up.
             </p>
           </div>
 
           <div>
-            <h4 className="font-oswald text-lg font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 font-montserrat text-sm">
-              <li>
-                <a href="/get-involved" className="hover:text-primary transition-colors">
-                  Get Involved
-                </a>
-              </li>
-              <li>
-                <a href="/events" className="hover:text-primary transition-colors">
-                  Events
-                </a>
-              </li>
-              <li>
-                <a href="/polar-plunge" className="hover:text-primary transition-colors">
-                  Polar Plunge
-                </a>
-              </li>
-              <li>
-                <a href="/sponsors" className="hover:text-primary transition-colors">
-                  Become a Sponsor
-                </a>
-              </li>
-              <li>
-                <a href="/auth" className="hover:text-primary transition-colors">
-                  Member Login
-                </a>
-              </li>
-              <li>
-                <a href="/app" className="hover:text-primary transition-colors">
-                  My Club
-                </a>
-              </li>
+            <h4 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-background/45 mb-4">
+              Explore
+            </h4>
+            <ul className="space-y-2.5 font-montserrat text-sm">
+              {[
+                { to: "/get-involved", label: "Get involved" },
+                { to: "/events", label: "Events" },
+                { to: "/polar-plunge", label: "Polar Plunge" },
+                { to: "/become-a-sponsor", label: "Become a sponsor" },
+                { to: "/app", label: "My Club" },
+              ].map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-background/75 hover:text-primary transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="font-oswald text-lg font-semibold mb-4">Connect With Us</h4>
+            <h4 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-background/45 mb-4">
+              Connect
+            </h4>
             <div className="flex space-x-4 mb-4">
               <a
                 href="https://instagram.com/osuspecialolympics"
@@ -60,7 +48,7 @@ const Footer = () => {
                 className="hover:text-primary transition-colors"
                 aria-label="Visit our Instagram page"
               >
-                <Instagram className="h-6 w-6" />
+                <Instagram className="h-5 w-5" />
               </a>
               <a
                 href="https://linkedin.com/company/soosu"
@@ -69,50 +57,51 @@ const Footer = () => {
                 className="hover:text-primary transition-colors"
                 aria-label="Visit our LinkedIn page"
               >
-                <Linkedin className="h-6 w-6" />
+                <Linkedin className="h-5 w-5" />
               </a>
               <a
                 href="mailto:contact@soosu.org"
                 className="hover:text-primary transition-colors"
                 aria-label="Email us"
               >
-                <Mail className="h-6 w-6" />
+                <Mail className="h-5 w-5" />
               </a>
             </div>
-            <p className="font-montserrat text-sm text-background/80">
+            <a
+              href="mailto:contact@soosu.org"
+              className="font-montserrat text-sm text-background/75 hover:text-primary transition-colors"
+            >
               contact@soosu.org
-            </p>
+            </a>
           </div>
         </div>
 
-        <div className="border-t border-background/20 mt-8 pt-6 text-center space-y-2">
-          <p className="font-montserrat text-sm text-background/80">
-            © {new Date().getFullYear()} Special Olympics at The Ohio State University. All rights reserved.
-          </p>
+        <div className="mx-auto max-w-5xl border-t border-background/15 mt-12 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <p className="font-montserrat text-xs text-background/50">
-            Part of{" "}
+            © {new Date().getFullYear()} Special Olympics at The Ohio State University. Part of{" "}
             <a
               href="https://www.specialolympics.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-background/80 underline underline-offset-2 transition-colors"
+              className="underline underline-offset-2 hover:text-background/80"
             >
               Special Olympics International
             </a>
+            .
           </p>
-          <div className="flex justify-center gap-4 mt-2">
-            <a
-              href="/privacy"
-              className="font-montserrat text-xs text-background/50 hover:text-background/80 underline underline-offset-2 transition-colors"
+          <div className="flex gap-4">
+            <Link
+              to="/privacy"
+              className="font-montserrat text-xs text-background/50 hover:text-background/80 underline underline-offset-2"
             >
-              Privacy Policy
-            </a>
-            <a
-              href="/terms"
-              className="font-montserrat text-xs text-background/50 hover:text-background/80 underline underline-offset-2 transition-colors"
+              Privacy
+            </Link>
+            <Link
+              to="/terms"
+              className="font-montserrat text-xs text-background/50 hover:text-background/80 underline underline-offset-2"
             >
-              Terms of Service
-            </a>
+              Terms
+            </Link>
           </div>
         </div>
       </div>

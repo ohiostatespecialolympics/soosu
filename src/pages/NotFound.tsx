@@ -1,5 +1,5 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const NotFound = () => {
   const location = useLocation();
@@ -9,13 +9,23 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 underline hover:text-blue-700">
-          Return to Home
-        </a>
+    <div className="min-h-[70vh] flex items-center px-5 sm:px-8 md:px-12 bg-background">
+      <div className="max-w-xl">
+        <p className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-primary mb-5">
+          404
+        </p>
+        <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.02em] mb-6">
+          This page isn't on the roster.
+        </h1>
+        <p className="font-montserrat text-lg text-muted-foreground leading-relaxed mb-10">
+          The link might be old, or the page moved. Head home and try again.
+        </p>
+        <Link
+          to="/"
+          className="inline-flex bg-primary px-7 py-3.5 font-montserrat text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+        >
+          Back to home
+        </Link>
       </div>
     </div>
   );

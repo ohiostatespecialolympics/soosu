@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown, HandHeart } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,7 +12,22 @@ import logo from "@/assets/logo.png";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const overlayRoutes = ["/", "/polar-plunge"];
+  const isOverlayRoute = overlayRoutes.includes(location.pathname);
+  const overlay = isOverlayRoute && !scrolled && !isOpen;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
 
   const navigationStructure = [
     { to: "/", label: "Home" },
@@ -45,15 +60,38 @@ const Navigation = () => {
   const isGroupActive = (items?: { to: string }[]) =>
     items?.some((item) => location.pathname === item.to);
 
+  const linkIdle = overlay
+    ? "text-white/80 hover:text-white hover:bg-white/10"
+    : "text-foreground hover:text-primary hover:bg-accent";
+  const linkActive = overlay
+    ? "text-white bg-white/15"
+    : "text-primary bg-accent";
+
   return (
-    <nav className="bg-background border-b border-border sticky top-0 z-50" role="navigation" aria-label="Main navigation">
+    <nav
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
+        overlay
+          ? "bg-transparent border-transparent"
+          : "bg-background/95 backdrop-blur-sm border-b border-border"
+      }`}
+      role="navigation"
+      aria-label="Main navigation"
+    >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center">
-            <img src={logo} alt="Special Olympics at The Ohio State University" className="h-10 sm:h-12 w-auto max-w-[min(240px,58vw)] object-contain" />
+          <Link
+            to="/"
+            className={`flex items-center transition-colors duration-300 ${
+              overlay ? "rounded-sm bg-black/35 px-2 py-1 backdrop-blur-sm" : ""
+            }`}
+          >
+            <img
+              src={logo}
+              alt="Special Olympics at The Ohio State University"
+              className="h-10 sm:h-12 w-auto max-w-[min(240px,58vw)] object-contain"
+            />
           </Link>
 
-          {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-1">
             {navigationStructure.map((item, index) => {
               if ("to" in item) {
@@ -62,9 +100,7 @@ const Navigation = () => {
                     key={item.to}
                     to={item.to}
                     className={`px-3 py-2 rounded-md text-sm font-montserrat font-medium transition-colors ${
-                      isActive(item.to)
-                        ? "text-primary bg-accent"
-                        : "text-foreground hover:text-primary hover:bg-accent"
+                      isActive(item.to) ? linkActive : linkIdle
                     }`}
                   >
                     {item.label}
@@ -74,11 +110,11 @@ const Navigation = () => {
 
               return (
                 <DropdownMenu key={index}>
-                  <DropdownMenuTrigger className={`px-3 py-2 rounded-md text-sm font-montserrat font-medium transition-colors inline-flex items-center gap-1 ${
-                    isGroupActive(item.items)
-                      ? "text-primary bg-accent"
-                      : "text-foreground hover:text-primary hover:bg-accent"
-                  }`}>
+                  <DropdownMenuTrigger
+                    className={`px-3 py-2 rounded-md text-sm font-montserrat font-medium transition-colors inline-flex items-center gap-1 ${
+                      isGroupActive(item.items) ? linkActive : linkIdle
+                    }`}
+                  >
                     {item.label}
                     <ChevronDown className="h-3 w-3" />
                   </DropdownMenuTrigger>
@@ -99,13 +135,16 @@ const Navigation = () => {
                 </DropdownMenu>
               );
             })}
-            
-            {/* Donate Button */}
+
             <Link
-              to="/auth"
-              className="ml-2 inline-flex items-center justify-center rounded-md text-sm font-montserrat font-semibold border border-border hover:bg-accent h-10 px-4 py-2 transition-colors"
+              to="/app"
+              className={`ml-2 inline-flex items-center justify-center rounded-md text-sm font-montserrat font-semibold h-10 px-4 py-2 transition-colors ${
+                overlay
+                  ? "border border-white/35 text-white hover:bg-white/10"
+                  : "border border-border hover:bg-accent"
+              }`}
             >
-              Member Login
+              My Club
             </Link>
             <a
               href="https://www.paypal.com/donate/?hosted_button_id=NZFPWWP9MJ3WG"
@@ -116,11 +155,10 @@ const Navigation = () => {
             </a>
           </div>
 
-          {/* Mobile Menu Button */}
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className={`lg:hidden ${overlay ? "text-white hover:bg-white/10 hover:text-white" : ""}`}
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
             aria-expanded={isOpen}
@@ -129,7 +167,6 @@ const Navigation = () => {
           </Button>
         </div>
 
-        {/* Mobile Navigation */}
         {isOpen && (
           <div className="lg:hidden pb-4 space-y-1">
             {navigationStructure.map((item, index) => {
@@ -172,14 +209,13 @@ const Navigation = () => {
                 </div>
               );
             })}
-            
-            {/* Mobile Donate Button */}
+
             <Link
-              to="/auth"
+              to="/app"
               onClick={() => setIsOpen(false)}
               className="mt-2 inline-flex items-center justify-center rounded-md text-base font-montserrat font-semibold border border-border hover:bg-accent h-10 px-4 py-2 w-full transition-colors"
             >
-              Member Login
+              My Club
             </Link>
             <a
               href="https://www.paypal.com/donate/?hosted_button_id=NZFPWWP9MJ3WG"

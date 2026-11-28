@@ -1,24 +1,27 @@
 const Privacy = () => {
   return (
-    <div className="min-h-screen py-16 px-4">
-      <div className="container mx-auto max-w-4xl">
-        <h1 className="font-oswald text-4xl md:text-5xl font-bold text-center mb-8">
+    <div className="min-h-screen bg-background px-5 sm:px-8 md:px-12 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl">
+        <p className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-primary mb-5">
+          Legal
+        </p>
+        <h1 className="font-display text-4xl sm:text-5xl font-medium tracking-[-0.02em] mb-4">
           Privacy Policy
         </h1>
-        <p className="font-montserrat text-sm text-muted-foreground text-center mb-12">
+        <p className="font-montserrat text-sm text-muted-foreground mb-12">
           Last updated: June 7, 2026
         </p>
 
-        <div className="space-y-10 font-montserrat text-muted-foreground">
+        <div className="space-y-10 font-montserrat text-muted-foreground leading-relaxed">
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Introduction</h2>
+            <h2 className="font-display text-2xl font-medium text-foreground mb-3 tracking-tight">Introduction</h2>
             <p>
               Special Olympics at The Ohio State University ("we," "us," or "our") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and safeguard your information when you visit our website at soosu.org (the "Site"), use our services, or interact with us.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Information We Collect</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Information We Collect</h2>
             <p className="mb-3">We may collect the following types of information:</p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>
@@ -40,7 +43,7 @@ const Privacy = () => {
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">How We Use Your Information</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">How We Use Your Information</h2>
             <p className="mb-3">We use the information we collect to:</p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>Respond to your inquiries and communicate with you about events, volunteer opportunities, and organization updates.</li>
@@ -53,14 +56,14 @@ const Privacy = () => {
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Cookies and Tracking Technologies</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Cookies and Tracking Technologies</h2>
             <p>
               Our Site uses cookies and similar technologies to enhance your browsing experience, analyze traffic, and understand how you interact with our content. You can control cookies through your browser settings. Disabling cookies may affect certain features of the Site.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Third-Party Services</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Third-Party Services</h2>
             <p className="mb-3">We rely on trusted third-party providers to operate our services. These include:</p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>
@@ -82,21 +85,21 @@ const Privacy = () => {
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Data Security</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Data Security</h2>
             <p>
               We implement reasonable administrative, technical, and physical safeguards to protect your personal information. This includes using encrypted connections (HTTPS), secure authentication methods, and access controls for admin functionality. However, no method of transmission over the internet or electronic storage is 100% secure, and we cannot guarantee absolute security.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Data Retention</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Data Retention</h2>
             <p>
               We retain your personal information for as long as necessary to fulfill the purposes outlined in this Privacy Policy, unless a longer retention period is required or permitted by law. Contact form submissions and event registrations are typically retained for the duration of the academic year plus one additional year for record-keeping, after which they may be anonymized or deleted.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Your Rights and Choices</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Your Rights and Choices</h2>
             <p className="mb-3">Depending on your location, you may have the right to:</p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>Access the personal information we hold about you.</li>
@@ -111,21 +114,21 @@ const Privacy = () => {
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Children's Privacy</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Children's Privacy</h2>
             <p>
               Our Site is not directed to children under 13, and we do not knowingly collect personal information from children under 13. If you believe we have inadvertently collected such information, please contact us immediately so we can delete it.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Changes to This Policy</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. The updated version will be indicated by a revised "Last updated" date at the top of this page. We encourage you to review this policy periodically.
             </p>
           </section>
 
           <section>
-            <h2 className="font-oswald text-2xl font-bold text-foreground mb-3">Contact Us</h2>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Contact Us</h2>
             <p>
               If you have questions or concerns about this Privacy Policy or our data practices, please contact us at:
             </p>
