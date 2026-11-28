@@ -1,7 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Heart, Users, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
+import { PhotoHero } from "@/components/marketing/PageHero";
+import { Reveal } from "@/components/marketing/Reveal";
 
 const PolarPlunge = () => {
   const targetDate = new Date("2026-10-27T07:00:00");
@@ -29,200 +28,171 @@ const PolarPlunge = () => {
 
     calculateTimeRemaining();
     const timer = setInterval(calculateTimeRemaining, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="bg-primary text-primary-foreground py-20 px-4">
-  <div className="container mx-auto text-center">
-    <h1 className="font-oswald text-5xl md:text-7xl font-bold mb-6">
-      Polar Plunge 2026
-    </h1>
-    <p className="font-montserrat text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
-      Take the plunge for a great cause! Join us at the RPAC for our biggest fundraising event of the year.
-    </p>
+    <div className="min-h-screen bg-background">
+      <PhotoHero
+        eyebrow="Flagship fundraiser"
+        title={"Polar Plunge\n2026"}
+        subtitle="Hundreds of Buckeyes diving into freezing water so athletes can keep training. Loud. A little ridiculous. Worth it."
+        imageSrc="/plunge-so.jpg"
+        imageAlt="Volunteers at a Special Olympics Ohio Polar Plunge"
+        imagePosition="center 40%"
+        actions={
+          <a
+            href="https://go.osu.edu/polarplunge25"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex bg-primary px-7 py-3.5 font-montserrat text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          >
+            Donate now
+          </a>
+        }
+      />
 
-    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-      <a href="https://go.osu.edu/polarplunge25" target="_blank" rel="noopener noreferrer">
-        <Button size="lg" variant="secondary" className="font-montserrat font-semibold text-lg">
-          Donate Now
-        </Button>
-      </a>
-    </div>
-  </div>
-</section>
-
-
-      {/* Countdown Timer */}
-      <section className="py-12 px-4 bg-accent">
-        <div className="container mx-auto">
-          <h2 className="font-oswald text-3xl font-bold text-center mb-8">
-            Event Countdown
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-4xl font-bold text-primary mb-2">
-                  {timeRemaining.days}
-                </p>
-                <p className="font-montserrat text-sm text-muted-foreground">Days</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-4xl font-bold text-primary mb-2">
-                  {timeRemaining.hours}
-                </p>
-                <p className="font-montserrat text-sm text-muted-foreground">Hours</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-4xl font-bold text-primary mb-2">
-                  {timeRemaining.minutes}
-                </p>
-                <p className="font-montserrat text-sm text-muted-foreground">Minutes</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-4xl font-bold text-primary mb-2">
-                  {timeRemaining.seconds}
-                </p>
-                <p className="font-montserrat text-sm text-muted-foreground">Seconds</p>
-              </CardContent>
-            </Card>
-          </div>
+      <section className="px-5 sm:px-8 md:px-12 py-16 sm:py-20 bg-foreground text-primary-foreground">
+        <div className="mx-auto max-w-3xl">
+          <Reveal>
+            <p className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-primary mb-8">
+              Until plunge day
+            </p>
+            <div className="grid grid-cols-4 gap-4 sm:gap-8 border-y border-white/15 py-8">
+              {[
+                { value: timeRemaining.days, label: "days" },
+                { value: timeRemaining.hours, label: "hours" },
+                { value: timeRemaining.minutes, label: "min" },
+                { value: timeRemaining.seconds, label: "sec" },
+              ].map((unit) => (
+                <div key={unit.label}>
+                  <div className="font-display text-3xl sm:text-5xl md:text-6xl tracking-tight">
+                    {unit.value}
+                  </div>
+                  <div className="mt-2 font-montserrat text-[11px] uppercase tracking-[0.16em] text-white/50">
+                    {unit.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Event Details */}
-      <section className="py-16 px-4 bg-background">
-        <div className="container mx-auto max-w-4xl">
-          <h2 className="font-oswald text-3xl md:text-4xl font-bold text-center mb-6">
-            About the Polar Plunge
-          </h2>
-          <p className="font-montserrat text-lg text-muted-foreground mb-8">
-            The Polar Plunge is Ohio State's most exciting winter tradition with a purpose! Brave the cold and plunge 
-            into the icy waters of Mirror Lake to raise funds for Special Olympics athletes. Every dollar raised goes 
-            directly to supporting year-round sports training, competition, and health programs for athletes with 
-            intellectual disabilities in our community.
-          </p>
+      <section className="px-5 sm:px-8 md:px-12 py-20 sm:py-28">
+        <div className="mx-auto max-w-2xl">
+          <Reveal>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-medium tracking-[-0.02em] mb-8">
+              Why we freeze on purpose
+            </h2>
+            <p className="font-montserrat text-lg text-muted-foreground leading-[1.7] mb-6">
+              Polar Plunge is Ohio State's wildest winter fundraiser with a purpose. Students jump so Special Olympics athletes can keep practicing, competing, and belonging — year-round, not just for one weekend.
+            </p>
+            <p className="font-montserrat text-lg text-muted-foreground leading-[1.7]">
+              Every dollar goes to sports training, competition, and health programs for athletes with intellectual disabilities in our community.
+            </p>
+          </Reveal>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <Card>
-              <CardHeader>
-                <Calendar className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-oswald">When</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="font-montserrat">October 27, 2026</p>
-                <p className="font-montserrat">7:00 PM - 8:30 PM</p>
-              </CardContent>
-            </Card>
+          <Reveal delay={100}>
+            <div className="mt-14 grid sm:grid-cols-3 gap-8 border-y border-foreground/10 py-10">
+              {[
+                { label: "When", value: "October 27, 2026", note: "7:00 – 8:30 PM" },
+                { label: "Where", value: "Basketball Courts", note: "Lincoln Tower" },
+                { label: "Goal", value: "$10,000", note: "100% supports athletes" },
+              ].map((item) => (
+                <div key={item.label}>
+                  <p className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-primary mb-2">
+                    {item.label}
+                  </p>
+                  <p className="font-display text-2xl tracking-tight mb-1">{item.value}</p>
+                  <p className="font-montserrat text-sm text-muted-foreground">{item.note}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
-            <Card>
-              <CardHeader>
-                <Users className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-oswald">Where</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="font-montserrat">Basketball Courts</p>
-                <p className="font-montserrat">Lincoln Tower</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Heart className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-oswald">Goal</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="font-montserrat text-2xl font-bold text-primary">$10,000</p>
-                <p className="font-montserrat text-sm text-muted-foreground">100% supports atheletes</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="bg-accent p-6 rounded-lg">
-            <h3 className="font-oswald text-2xl font-bold mb-4">What to Expect</h3>
-            <ul className="space-y-2 font-montserrat">
-              <li>✓ Check-in and costume contest (7:45 AM)</li>
-              <li>✓ Warm-up activities and music</li>
-              <li>✓ OSU Atheletes and Brutus</li>
-              <li>✓ Drinks and snacks</li>
-              <li>✓ Awards and recognition</li>
-              <li>✓ Long sleve shirt distribution</li>
+      <section className="px-5 sm:px-8 md:px-12 py-20 sm:py-24 bg-secondary">
+        <div className="mx-auto max-w-2xl">
+          <Reveal>
+            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] mb-8">
+              What to expect
+            </h2>
+            <ul className="space-y-4 font-montserrat text-lg text-muted-foreground">
+              {[
+                "Check-in and costume contest",
+                "Warm-up, music, and a lot of noise",
+                "OSU athletes and Brutus",
+                "Drinks and snacks",
+                "Awards and recognition",
+                "Long-sleeve shirt distribution",
+              ].map((item) => (
+                <li key={item} className="flex gap-3 items-start">
+                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Past Event Highlights */}
-      <section className="py-16 px-4 bg-accent">
-        <div className="container mx-auto max-w-4xl">
-          <h2 className="font-oswald text-3xl md:text-4xl font-bold text-center mb-8">
-            2025 Polar Plunge Highlights
-          </h2>
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-5xl font-bold text-primary mb-2">150+</p>
-                <p className="font-montserrat text-muted-foreground">Brave Plungers</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-5xl font-bold text-primary mb-2">$52K</p>
-                <p className="font-montserrat text-muted-foreground">Raised for Athletes</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6 text-center">
-                <p className="font-oswald text-5xl font-bold text-primary mb-2">25</p>
-                <p className="font-montserrat text-muted-foreground">Participating Teams</p>
-              </CardContent>
-            </Card>
-          </div>
+      <section className="px-5 sm:px-8 md:px-12 py-20 sm:py-28 bg-foreground text-primary-foreground">
+        <div className="mx-auto max-w-3xl">
+          <Reveal>
+            <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] mb-10">
+              2025 in numbers
+            </h2>
+            <div className="grid grid-cols-3 gap-6 border-y border-white/15 py-10">
+              {[
+                { value: "150+", label: "brave plungers" },
+                { value: "$52K", label: "raised for athletes" },
+                { value: "25", label: "participating teams" },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <div className="font-display text-3xl sm:text-4xl md:text-5xl tracking-tight text-white">
+                    {stat.value}
+                  </div>
+                  <div className="mt-2 font-montserrat text-[11px] sm:text-xs uppercase tracking-[0.14em] text-white/50">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
 
-          <div className="aspect-video bg-muted flex items-center justify-center rounded-lg mb-8">
-            <p className="font-montserrat text-muted-foreground">2024 Event Video Recap</p>
-          </div>
-        </div>
-      </section>
+          <Reveal delay={100}>
+            <div className="mt-14 grid sm:grid-cols-2 gap-10">
+              <div>
+                <p className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-primary mb-3">
+                  Top fundraising team
+                </p>
+                <p className="font-display text-2xl tracking-tight mb-1">OSU Football</p>
+                <p className="font-montserrat text-white/55">$8,500 raised</p>
+              </div>
+              <div>
+                <p className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-primary mb-3">
+                  Top individual
+                </p>
+                <p className="font-display text-2xl tracking-tight mb-1">Emma Johnson</p>
+                <p className="font-montserrat text-white/55">$2,300 raised</p>
+              </div>
+            </div>
+          </Reveal>
 
-      {/* Top Donors */}
-      <section className="py-16 px-4 bg-background">
-        <div className="container mx-auto max-w-4xl">
-          <h2 className="font-oswald text-3xl md:text-4xl font-bold text-center mb-8">
-            Top Teams & Donors
-          </h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <Trophy className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-oswald">Top Fundraising Team</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="font-montserrat text-xl font-semibold mb-1">OSU Football</p>
-                <p className="font-montserrat text-muted-foreground">$8,500 raised</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <Trophy className="h-8 w-8 text-primary mb-2" />
-                <CardTitle className="font-oswald">Top Individual Fundraiser</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="font-montserrat text-xl font-semibold mb-1">Emma Johnson</p>
-                <p className="font-montserrat text-muted-foreground">$2,300 raised</p>
-              </CardContent>
-            </Card>
-          </div>
+          <Reveal delay={160}>
+            <div className="mt-14">
+              <a
+                href="https://go.osu.edu/polarplunge25"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex bg-primary px-7 py-3.5 font-montserrat text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+              >
+                Donate to Plunge 2026
+              </a>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

@@ -230,17 +230,24 @@ const EventsCalendar = () => {
   }
 
   return (
-    <div className="min-h-screen py-16 px-4">
-      <div className="container mx-auto max-w-7xl">
-        <h1 className="font-oswald text-4xl md:text-5xl font-bold text-center mb-4">
-          Events Calendar
-        </h1>
-        <p className="font-montserrat text-lg text-center text-muted-foreground mb-12 max-w-3xl mx-auto">
-          View all our upcoming events and activities. Click on any event to see more details and sign up.
-        </p>
+    <div className="min-h-screen bg-background">
+      <section className="px-5 sm:px-8 md:px-12 pt-16 sm:pt-24 pb-12 sm:pb-16 bg-background border-b border-foreground/8">
+        <div className="max-w-3xl">
+          <p className="font-montserrat text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-primary mb-5">
+            Calendar
+          </p>
+          <h1 className="font-display text-[2.5rem] sm:text-5xl md:text-6xl font-medium leading-[1.08] tracking-[-0.02em]">
+            What's coming up
+          </h1>
+          <p className="mt-6 font-montserrat text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
+            Practices, competitions, Plunge, and everything else on the chapter calendar.
+          </p>
+        </div>
+      </section>
 
+      <div className="container mx-auto max-w-7xl px-4 py-12 sm:py-16">
         {/* Search and Filter Controls */}
-        <div className="mb-8 rounded-lg border bg-card shadow-sm">
+        <div className="mb-8 border bg-card rounded-sm">
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
