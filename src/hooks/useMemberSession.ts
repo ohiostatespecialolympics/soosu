@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useOutletContext } from "react-router-dom";
 import { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -113,4 +114,16 @@ export function useMemberSession() {
   }, [ensureProfile]);
 
   return { user, profile, loading, portalAccess, refreshProfile, setProfile };
+}
+
+export type MemberSession = ReturnType<typeof useMemberSession>;
+
+/**
+ * Member screens read the one session that MemberLayout loads and passes down.
+ * Calling useMemberSession() in each screen gave every screen its own copy, so
+ * finishing the profile left the layout's copy stale and kept members stuck on
+ * the "Complete profile" screen until they restarted the app.
+ */
+export function useMember() {
+  return useOutletContext<MemberSession>();
 }

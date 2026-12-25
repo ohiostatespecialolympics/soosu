@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Badge } from "@/components/ui/badge";
 import type { Tables } from "@/integrations/supabase/types";
 import LoadingState from "@/components/app/LoadingState";
@@ -12,7 +12,7 @@ type Announcement = Tables<"announcements"> & {
 };
 
 export default function MemberMessages() {
-  const { user } = useMemberSession();
+  const { user } = useMember();
   const [items, setItems] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
 
