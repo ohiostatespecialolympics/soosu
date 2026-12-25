@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
+import LoadingState from "@/components/app/LoadingState";
 
 type Sport = Tables<"sports">;
 
@@ -36,6 +37,7 @@ export default function MemberSports() {
   const toggle = async (sportId: string) => {
     if (!user) return;
     setBusyId(sportId);
+    const sportName = sports.find((s) => s.id === sportId)?.name ?? "this sport";
     const isIn = enrolled.has(sportId);
     if (isIn) {
       const { error } = await supabase
@@ -43,14 +45,14 @@ export default function MemberSports() {
         .delete()
         .eq("user_id", user.id)
         .eq("sport_id", sportId);
-      if (error) toast({ title: "Could not leave sport", description: error.message, variant: "destructive" });
+      if (error) toast({ title: `Could not leave ${sportName}`, description: error.message, variant: "destructive" });
       else {
         setEnrolled((prev) => {
           const next = new Set(prev);
           next.delete(sportId);
           return next;
         });
-        toast({ title: "Left sport" });
+        toast({ title: `You left ${sportName}` });
       }
     } else {
       const { error } = await supabase.from("sport_enrollments").insert({
@@ -58,21 +60,17 @@ export default function MemberSports() {
         sport_id: sportId,
         status: "active",
       });
-      if (error) toast({ title: "Could not enroll", description: error.message, variant: "destructive" });
+      if (error) toast({ title: `Could not enroll in ${sportName}`, description: error.message, variant: "destructive" });
       else {
         setEnrolled((prev) => new Set(prev).add(sportId));
-        toast({ title: "Enrolled" });
+        toast({ title: `You're enrolled in ${sportName}` });
       }
     }
     setBusyId(null);
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingState label="Loading sports" className="py-16" />;
   }
 
   return (
@@ -89,32 +87,42 @@ export default function MemberSports() {
           No sports have been set up yet. Check back soon.
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {sports.map((s) => {
             const isIn = enrolled.has(s.id);
+            const busy = busyId === s.id;
             return (
-              <div key={s.id} className="bg-background border border-border rounded-lg p-4 space-y-3">
+              <li key={s.id} className="bg-background border border-border rounded-lg p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-primary" />
-                    <p className="font-medium">{s.name}</p>
-                  </div>
+                  <h2 className="flex items-center gap-2 font-medium text-base font-montserrat tracking-normal">
+                    <Trophy aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
+                    {s.name}
+                  </h2>
                   {isIn && <Badge>Enrolled</Badge>}
                 </div>
                 {s.description && <p className="text-sm text-muted-foreground">{s.description}</p>}
-                {s.season && <p className="text-xs text-muted-foreground">Season: {s.season}</p>}
+                {s.season && <p className="text-sm text-muted-foreground">Season: {s.season}</p>}
                 <Button
                   size="sm"
+                  className="min-h-11 min-w-[6rem]"
                   variant={isIn ? "outline" : "default"}
-                  disabled={busyId === s.id}
+                  disabled={busy}
+                  aria-busy={busy || undefined}
+                  aria-label={busy ? `Saving ${s.name}` : isIn ? `Leave ${s.name}` : `Enroll in ${s.name}`}
                   onClick={() => toggle(s.id)}
                 >
-                  {busyId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : isIn ? "Leave" : "Enroll"}
+                  {busy ? (
+                    <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                  ) : isIn ? (
+                    "Leave"
+                  ) : (
+                    "Enroll"
+                  )}
                 </Button>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );
