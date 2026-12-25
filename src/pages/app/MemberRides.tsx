@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
+import LoadingState from "@/components/app/LoadingState";
+import { formatTime, parseSeats, pluralize, seatsLeft as countSeatsLeft, seatsTaken as countSeatsTaken } from "@/lib/member";
 
 type Event = Tables<"events">;
 type Ride = Tables<"event_rides">;
@@ -105,7 +107,7 @@ export default function MemberRides() {
       return;
     }
     setSaving(true);
-    const seats = Math.max(1, parseInt(form.seats_total, 10) || 4);
+    const seats = parseSeats(form.seats_total);
     const { error } = await supabase.from("event_rides").insert({
       event_id: form.event_id,
       driver_user_id: user.id,
@@ -131,8 +133,7 @@ export default function MemberRides() {
 
   const joinRide = async (ride: RideView) => {
     if (!user) return;
-    const confirmed = ride.passengers.filter((p) => p.status === "confirmed" || p.status === "requested").length;
-    if (confirmed >= ride.seats_total) {
+    if (countSeatsLeft(ride.seats_total, ride.passengers) === 0) {
       toast({ title: "This ride is full", variant: "destructive" });
       return;
     }
@@ -172,11 +173,7 @@ export default function MemberRides() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingState label="Loading rides" className="py-16" />;
   }
 
   return (
@@ -190,6 +187,7 @@ export default function MemberRides() {
         </div>
         <Button
           size="sm"
+          className="min-h-11"
           onClick={() => {
             setForm((f) => ({
               ...f,
@@ -198,7 +196,7 @@ export default function MemberRides() {
             setDialogOpen(true);
           }}
         >
-          <Plus className="h-3.5 w-3.5 mr-1.5" /> Offer a ride
+          <Plus aria-hidden="true" className="h-3.5 w-3.5 mr-1.5" /> Offer a ride
         </Button>
       </div>
 
@@ -207,75 +205,102 @@ export default function MemberRides() {
           No rides posted for upcoming events yet.
         </div>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3">
           {rides.map((ride) => {
-            const seatsTaken = ride.passengers.filter((p) => p.status !== "cancelled").length;
-            const seatsLeft = Math.max(0, ride.seats_total - seatsTaken);
+            const seatsTaken = countSeatsTaken(ride.passengers);
+            const seatsLeft = countSeatsLeft(ride.seats_total, ride.passengers);
+            const eventTitle = ride.event?.title ?? "this event";
+            const pickupTime = formatTime(ride.pickup_time);
+            const eventTime = formatTime(ride.event?.start_time);
             const isDriver = user?.id === ride.driver_user_id;
             const isPassenger = ride.passengers.some((p) => p.user_id === user?.id);
             const mine = myRideIds.has(ride.id);
 
             return (
-              <div
-                key={ride.id}
-                className={`bg-background border rounded-lg p-4 space-y-3 ${mine ? "border-primary/40" : "border-border"}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium flex items-center gap-2">
-                      <Car className="h-4 w-4 text-primary" />
-                      {ride.event?.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {ride.event?.event_date
-                        ? format(parseISO(ride.event.event_date), "EEE, MMM d")
-                        : ""}
-                      {ride.event?.start_time ? ` · event ${ride.event.start_time.slice(0, 5)}` : ""}
-                    </p>
+              <li key={ride.id}>
+                <article
+                  aria-labelledby={`ride-${ride.id}`}
+                  className={`bg-background border rounded-lg p-4 space-y-3 ${mine ? "border-primary/40" : "border-border"}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 id={`ride-${ride.id}`} className="font-medium text-base flex items-center gap-2 font-montserrat tracking-normal">
+                        <Car aria-hidden="true" className="h-4 w-4 text-primary shrink-0" />
+                        Ride to {eventTitle}
+                        {mine && <Badge variant="secondary" className="ml-1">Your ride</Badge>}
+                      </h2>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {ride.event?.event_date
+                          ? format(parseISO(ride.event.event_date), "EEEE, MMMM d")
+                          : ""}
+                        {eventTime ? `, event starts ${eventTime}` : ""}
+                      </p>
+                    </div>
+                    <Badge variant={seatsLeft === 0 ? "secondary" : "outline"} className="shrink-0">
+                      {seatsLeft === 0 ? "Full" : `${pluralize(seatsLeft, "seat")} left`}
+                    </Badge>
                   </div>
-                  <Badge variant={seatsLeft === 0 ? "secondary" : "outline"}>
-                    {seatsLeft} seat{seatsLeft === 1 ? "" : "s"} left
-                  </Badge>
-                </div>
 
-                <div className="text-sm text-muted-foreground space-y-1">
-                  <p>Driver: {ride.driverName || "Member"}{isDriver ? " (you)" : ""}</p>
-                  {ride.pickup && (
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    <p>Driver: {ride.driverName || "Member"}{isDriver ? " (you)" : ""}</p>
+                    {ride.pickup && (
+                      <p className="flex items-center gap-1">
+                        <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span className="sr-only">Pickup spot: </span>
+                        {ride.pickup.name}
+                        {ride.pickup.address ? `, ${ride.pickup.address}` : ""}
+                      </p>
+                    )}
+                    {pickupTime && (
+                      <p className="flex items-center gap-1">
+                        <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> Pickup at {pickupTime}
+                      </p>
+                    )}
                     <p className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" /> {ride.pickup.name}
-                      {ride.pickup.address ? ` · ${ride.pickup.address}` : ""}
+                      <Users aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      {seatsTaken} of {pluralize(ride.seats_total, "seat")} taken
                     </p>
-                  )}
-                  {ride.pickup_time && (
-                    <p className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> Pickup {ride.pickup_time.slice(0, 5)}
-                    </p>
-                  )}
-                  <p className="flex items-center gap-1">
-                    <Users className="h-3.5 w-3.5" /> {seatsTaken}/{ride.seats_total} riders
-                  </p>
-                  {ride.notes && <p>{ride.notes}</p>}
-                </div>
+                    {ride.notes && <p>{ride.notes}</p>}
+                  </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {isDriver ? (
-                    <Button size="sm" variant="outline" onClick={() => cancelRide(ride.id)}>
-                      Cancel ride
-                    </Button>
-                  ) : isPassenger ? (
-                    <Button size="sm" variant="outline" onClick={() => leaveRide(ride)}>
-                      Leave ride
-                    </Button>
-                  ) : (
-                    <Button size="sm" disabled={seatsLeft === 0} onClick={() => joinRide(ride)}>
-                      Join ride
-                    </Button>
-                  )}
-                </div>
-              </div>
+                  <div className="flex flex-wrap gap-2">
+                    {isDriver ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="min-h-11"
+                        aria-label={`Cancel your ride to ${eventTitle}`}
+                        onClick={() => cancelRide(ride.id)}
+                      >
+                        Cancel ride
+                      </Button>
+                    ) : isPassenger ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="min-h-11"
+                        aria-label={`Leave the ride to ${eventTitle}`}
+                        onClick={() => leaveRide(ride)}
+                      >
+                        Leave ride
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        className="min-h-11"
+                        disabled={seatsLeft === 0}
+                        aria-label={seatsLeft === 0 ? `Ride to ${eventTitle} is full` : `Join the ride to ${eventTitle}`}
+                        onClick={() => joinRide(ride)}
+                      >
+                        {seatsLeft === 0 ? "Ride full" : "Join ride"}
+                      </Button>
+                    )}
+                  </div>
+                </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -285,27 +310,27 @@ export default function MemberRides() {
           </DialogHeader>
           <form onSubmit={createRide} className="space-y-4">
             <div className="space-y-1.5">
-              <Label>Event</Label>
+              <Label htmlFor="ride-event">Event</Label>
               <Select value={form.event_id} onValueChange={(v) => setForm({ ...form, event_id: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="ride-event" className="min-h-11">
                   <SelectValue placeholder="Select event" />
                 </SelectTrigger>
                 <SelectContent>
                   {events.map((e) => (
                     <SelectItem key={e.id} value={e.id}>
-                      {format(parseISO(e.event_date), "MMM d")} — {e.title}
+                      {format(parseISO(e.event_date), "MMM d")}: {e.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Pickup location</Label>
+              <Label htmlFor="ride-pickup">Pickup location</Label>
               <Select
                 value={form.pickup_location_id || "none"}
                 onValueChange={(v) => setForm({ ...form, pickup_location_id: v === "none" ? "" : v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ride-pickup" className="min-h-11" aria-describedby={pickups.length === 0 ? "ride-pickup-help" : undefined}>
                   <SelectValue placeholder="Select location" />
                 </SelectTrigger>
                 <SelectContent>
@@ -318,7 +343,7 @@ export default function MemberRides() {
                 </SelectContent>
               </Select>
               {pickups.length === 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p id="ride-pickup-help" className="text-xs text-muted-foreground">
                   Officers can add pickup locations in the admin portal.
                 </p>
               )}
@@ -329,6 +354,7 @@ export default function MemberRides() {
                 <Input
                   id="pickup-time"
                   type="time"
+                  className="min-h-11"
                   value={form.pickup_time}
                   onChange={(e) => setForm({ ...form, pickup_time: e.target.value })}
                 />
@@ -338,6 +364,8 @@ export default function MemberRides() {
                 <Input
                   id="seats"
                   type="number"
+                  inputMode="numeric"
+                  className="min-h-11"
                   min={1}
                   max={12}
                   value={form.seats_total}
@@ -355,11 +383,18 @@ export default function MemberRides() {
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => setDialogOpen(false)}>
+              <Button type="button" variant="ghost" className="min-h-11" onClick={() => setDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={saving}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Post ride"}
+              <Button type="submit" className="min-h-11" disabled={saving} aria-busy={saving || undefined}>
+                {saving ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    <span className="sr-only">Posting ride</span>
+                  </>
+                ) : (
+                  "Post ride"
+                )}
               </Button>
             </div>
           </form>

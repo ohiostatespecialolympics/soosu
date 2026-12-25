@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMemberSession } from "@/hooks/useMemberSession";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { firstName, formatTime, pickNextRide, pluralize } from "@/lib/member";
 
 interface UpcomingEvent {
   id: string;
@@ -103,7 +104,7 @@ export default function MemberHome() {
       const locMap = Object.fromEntries((locs || []).map((l) => [l.id, l.name]));
       const profileMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p.full_name]));
 
-      const upcoming = rides
+      const candidates = rides
         .map((r) => {
           const ev = eventMap[r.event_id];
           if (!ev) return null;
@@ -116,10 +117,9 @@ export default function MemberHome() {
             driver_name: profileMap[r.driver_user_id] || null,
           } as NextRide;
         })
-        .filter(Boolean)
-        .sort((a, b) => a!.event_date.localeCompare(b!.event_date))[0];
+        .filter((r): r is NextRide => r !== null);
 
-      setNextRide(upcoming || null);
+      setNextRide(pickNextRide(candidates));
     })();
   }, [user]);
 
@@ -127,7 +127,7 @@ export default function MemberHome() {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl font-semibold">
-          Hey{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}
+          Hey{profile?.full_name ? `, ${firstName(profile.full_name)}` : ""}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           Your practices, rides, and club updates in one place.
@@ -135,49 +135,56 @@ export default function MemberHome() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-background border border-border rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Trophy className="h-4 w-4 text-primary" /> My sports
-          </div>
+        <section aria-labelledby="home-sports" className="bg-background border border-border rounded-lg p-4 space-y-3">
+          <h2 id="home-sports" className="flex items-center gap-2 text-sm font-medium font-montserrat tracking-normal">
+            <Trophy aria-hidden="true" className="h-4 w-4 text-primary" /> My sports
+          </h2>
           {sports.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               You haven&apos;t enrolled yet.{" "}
-              <Link to="/app/sports" className="text-primary underline">Browse sports</Link>
+              <Link to="/app/sports" className="text-primary underline inline-flex items-center min-h-11">Browse sports</Link>
             </p>
           ) : (
-            <div className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2">
               {sports.map((s) => (
-                <Badge key={s} variant="secondary">{s}</Badge>
+                <li key={s}>
+                  <Badge variant="secondary">{s}</Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
 
-        <div className="bg-background border border-border rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Car className="h-4 w-4 text-primary" /> Your next pickup
-          </div>
+        <section aria-labelledby="home-ride" className="bg-background border border-border rounded-lg p-4 space-y-3">
+          <h2 id="home-ride" className="flex items-center gap-2 text-sm font-medium font-montserrat tracking-normal">
+            <Car aria-hidden="true" className="h-4 w-4 text-primary" /> Your next pickup
+          </h2>
           {!nextRide ? (
             <p className="text-sm text-muted-foreground">
               No rides yet.{" "}
-              <Link to="/app/rides" className="text-primary underline">Find a ride</Link>
+              <Link to="/app/rides" className="text-primary underline inline-flex items-center min-h-11">Find a ride</Link>
             </p>
           ) : (
             <div className="space-y-1 text-sm">
               <p className="font-medium">{nextRide.event_title}</p>
-              <p className="text-muted-foreground flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" />
-                {format(parseISO(nextRide.event_date), "EEE, MMM d")}
-                {nextRide.pickup_time && (
+              <p className="text-muted-foreground flex flex-wrap items-center gap-1">
+                <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
+                {format(parseISO(nextRide.event_date), "EEEE, MMMM d")}
+                {formatTime(nextRide.pickup_time) && (
                   <>
-                    <Clock className="h-3.5 w-3.5 ml-2" />
-                    {nextRide.pickup_time.slice(0, 5)}
+                    <Clock aria-hidden="true" className="h-3.5 w-3.5 ml-2" />
+                    <span>
+                      <span className="sr-only">Pickup at </span>
+                      {formatTime(nextRide.pickup_time)}
+                    </span>
                   </>
                 )}
               </p>
               {nextRide.location_name && (
                 <p className="text-muted-foreground flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5" /> {nextRide.location_name}
+                  <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span className="sr-only">Pickup spot: </span>
+                  {nextRide.location_name}
                 </p>
               )}
               {nextRide.driver_name && (
@@ -185,49 +192,49 @@ export default function MemberHome() {
               )}
             </div>
           )}
-        </div>
+        </section>
       </div>
 
-      <div className="bg-background border border-border rounded-lg p-4">
+      <section aria-labelledby="home-events" className="bg-background border border-border rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-medium flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-primary" /> Upcoming events
+          <h2 id="home-events" className="text-sm font-medium flex items-center gap-2">
+            <Calendar aria-hidden="true" className="h-4 w-4 text-primary" /> Upcoming events
           </h2>
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm" className="min-h-11">
             <Link to="/app/schedule">View schedule</Link>
           </Button>
         </div>
         {events.length === 0 ? (
           <p className="text-sm text-muted-foreground">No upcoming events posted yet.</p>
         ) : (
-          <div className="divide-y divide-border">
+          <ul className="divide-y divide-border">
             {events.map((e) => (
-              <div key={e.id} className="py-3 flex items-start justify-between gap-3">
+              <li key={e.id} className="py-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-medium">{e.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {format(parseISO(e.event_date), "EEE, MMM d")}
-                    {e.start_time ? ` · ${e.start_time.slice(0, 5)}` : ""}
-                    {e.location ? ` · ${e.location}` : ""}
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    {format(parseISO(e.event_date), "EEEE, MMMM d")}
+                    {formatTime(e.start_time) ? `, ${formatTime(e.start_time)}` : ""}
+                    {e.location ? `, ${e.location}` : ""}
                   </p>
                 </div>
                 {e.event_type && <Badge variant="outline" className="shrink-0 text-xs">{e.event_type}</Badge>}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
 
-      <div className="bg-background border border-border rounded-lg p-4 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm">
-          <MessageSquare className="h-4 w-4 text-primary" />
+      <div className="bg-background border border-border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm">
+          <MessageSquare aria-hidden="true" className="h-4 w-4 text-primary" />
           <span>
             {announcementCount === 0
               ? "No announcements yet"
-              : `${announcementCount} club announcement${announcementCount === 1 ? "" : "s"}`}
+              : pluralize(announcementCount, "club announcement")}
           </span>
-        </div>
-        <Button asChild variant="outline" size="sm">
+        </p>
+        <Button asChild variant="outline" size="sm" className="min-h-11">
           <Link to="/app/messages">Open messages</Link>
         </Button>
       </div>
