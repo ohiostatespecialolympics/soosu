@@ -736,6 +736,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_driver_names: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          full_name: string
+          user_id: string
+        }[]
+      }
       get_my_exec_permissions: {
         Args: never
         Returns: {

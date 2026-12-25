@@ -66,7 +66,7 @@ export default function MemberRides() {
 
     const driverIds = [...new Set((rideRows || []).map((r) => r.driver_user_id))];
     const { data: profiles } = driverIds.length
-      ? await supabase.from("profiles").select("user_id, full_name").in("user_id", driverIds)
+      ? await supabase.rpc("get_driver_names", { _user_ids: driverIds })
       : { data: [] as { user_id: string; full_name: string }[] };
     const profileMap = Object.fromEntries((profiles || []).map((p) => [p.user_id, p.full_name]));
 
