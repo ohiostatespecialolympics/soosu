@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import LoadingState from "@/components/app/LoadingState";
+import { parseSeats } from "@/lib/member";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemberSession } from "@/hooks/useMemberSession";
 import { Button } from "@/components/ui/button";
@@ -38,7 +40,7 @@ export default function MemberProfile() {
       return;
     }
     setSaving(true);
-    const seats = form.is_driver ? Math.max(1, parseInt(form.can_drive_seats, 10) || 4) : null;
+    const seats = form.is_driver ? parseSeats(form.can_drive_seats) : null;
     const { error } = await supabase
       .from("profiles")
       .update({
@@ -69,11 +71,7 @@ export default function MemberProfile() {
   };
 
   if (!profile) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingState label="Loading your profile" className="py-16" />;
   }
 
   return (
@@ -89,9 +87,14 @@ export default function MemberProfile() {
 
       <form onSubmit={save} className="bg-background border border-border rounded-lg p-5 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="full-name">Full name *</Label>
+          <Label htmlFor="full-name">
+            Full name <span aria-hidden="true">*</span>
+            <span className="sr-only">(required)</span>
+          </Label>
           <Input
             id="full-name"
+            className="min-h-11"
+            autoComplete="name"
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             required
@@ -99,14 +102,16 @@ export default function MemberProfile() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label>Email</Label>
-          <Input value={user?.email || ""} disabled />
+          <Label htmlFor="profile-email">Email</Label>
+          <Input id="profile-email" className="min-h-11" value={user?.email || ""} readOnly aria-readonly="true" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="phone">Phone</Label>
           <Input
             id="phone"
             type="tel"
+            className="min-h-11"
+            autoComplete="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="(614) 555-0100"
@@ -115,10 +120,12 @@ export default function MemberProfile() {
         </div>
         <div className="flex items-center justify-between rounded-md border border-border p-3">
           <div>
-            <p className="text-sm font-medium">I can drive</p>
-            <p className="text-xs text-muted-foreground">Show up as a driver for practice pickups.</p>
+            <Label htmlFor="is-driver" className="text-sm font-medium">I can drive</Label>
+            <p id="is-driver-help" className="text-xs text-muted-foreground">Show up as a driver for practice pickups.</p>
           </div>
           <Switch
+            id="is-driver"
+            aria-describedby="is-driver-help"
             checked={form.is_driver}
             onCheckedChange={(checked) => setForm({ ...form, is_driver: checked })}
           />
@@ -129,6 +136,8 @@ export default function MemberProfile() {
             <Input
               id="seats"
               type="number"
+              inputMode="numeric"
+              className="min-h-11"
               min={1}
               max={12}
               value={form.can_drive_seats}
@@ -136,8 +145,17 @@ export default function MemberProfile() {
             />
           </div>
         )}
-        <Button type="submit" disabled={saving} className="w-full">
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : profile.onboarding_complete ? "Save changes" : "Finish setup"}
+        <Button type="submit" disabled={saving} aria-busy={saving || undefined} className="w-full min-h-11">
+          {saving ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span className="sr-only">Saving</span>
+            </>
+          ) : profile.onboarding_complete ? (
+            "Save changes"
+          ) : (
+            "Finish setup"
+          )}
         </Button>
       </form>
     </div>

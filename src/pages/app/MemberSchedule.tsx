@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Calendar, Clock, MapPin, Loader2 } from "lucide-react";
+import { Calendar, Clock, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemberSession } from "@/hooks/useMemberSession";
 import { Badge } from "@/components/ui/badge";
@@ -8,9 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import type { Tables } from "@/integrations/supabase/types";
+import LoadingState from "@/components/app/LoadingState";
+import {
+  RSVP_OPTIONS,
+  filterSchedule,
+  formatTimeRange,
+  pluralize,
+  rsvpLabel,
+  type RsvpStatus,
+  type ScheduleFilter,
+} from "@/lib/member";
 
 type EventRow = Tables<"events"> & { sports?: { name: string } | null };
-type RsvpStatus = "going" | "maybe" | "not_going";
 
 export default function MemberSchedule() {
   const { user } = useMemberSession();
@@ -18,7 +27,7 @@ export default function MemberSchedule() {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [rsvps, setRsvps] = useState<Record<string, RsvpStatus>>({});
   const [enrolledSportIds, setEnrolledSportIds] = useState<string[]>([]);
-  const [filter, setFilter] = useState<"all" | "my-sports" | "going">("all");
+  const [filter, setFilter] = useState<ScheduleFilter>("all");
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
 
@@ -52,16 +61,10 @@ export default function MemberSchedule() {
     load();
   }, [user]);
 
-  const filtered = useMemo(() => {
-    return events.filter((e) => {
-      if (filter === "going") return rsvps[e.id] === "going";
-      if (filter === "my-sports") {
-        if (!e.sport_id) return true;
-        return enrolledSportIds.includes(e.sport_id);
-      }
-      return true;
-    });
-  }, [events, filter, rsvps, enrolledSportIds]);
+  const filtered = useMemo(
+    () => filterSchedule(events, filter, rsvps, enrolledSportIds),
+    [events, filter, rsvps, enrolledSportIds],
+  );
 
   const setRsvp = async (eventId: string, status: RsvpStatus) => {
     if (!user) return;
@@ -76,15 +79,11 @@ export default function MemberSchedule() {
       return;
     }
     setRsvps((prev) => ({ ...prev, [eventId]: status }));
-    toast({ title: "RSVP saved" });
+    toast({ title: `RSVP saved: ${rsvpLabel(status)}` });
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingState label="Loading schedule" className="py-16" />;
   }
 
   return (
@@ -94,8 +93,8 @@ export default function MemberSchedule() {
           <h1 className="text-2xl font-semibold">Schedule</h1>
           <p className="text-sm text-muted-foreground">RSVP to practices and club events.</p>
         </div>
-        <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-          <SelectTrigger className="w-[180px]">
+        <Select value={filter} onValueChange={(v) => setFilter(v as ScheduleFilter)}>
+          <SelectTrigger className="w-[200px] min-h-11" aria-label="Show events">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -106,61 +105,72 @@ export default function MemberSchedule() {
         </Select>
       </div>
 
+      <p className="sr-only" aria-live="polite">
+        {pluralize(filtered.length, "event")} shown
+      </p>
+
       {filtered.length === 0 ? (
         <div className="border border-dashed border-border rounded-lg p-10 text-center text-sm text-muted-foreground">
           No events match this filter.
         </div>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3">
           {filtered.map((e) => {
             const status = rsvps[e.id];
+            const timeRange = formatTimeRange(e.start_time, e.end_time);
+            const headingId = `event-${e.id}`;
             return (
-              <div key={e.id} className="bg-background border border-border rounded-lg p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{e.title}</p>
-                    <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
-                      <p className="flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {format(parseISO(e.event_date), "EEEE, MMM d, yyyy")}
-                      </p>
-                      {(e.start_time || e.end_time) && (
+              <li key={e.id}>
+                <article aria-labelledby={headingId} className="bg-background border border-border rounded-lg p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 id={headingId} className="font-medium text-base font-montserrat tracking-normal">{e.title}</h2>
+                      <div className="text-sm text-muted-foreground mt-1 space-y-0.5">
                         <p className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" />
-                          {e.start_time?.slice(0, 5) || "—"}
-                          {e.end_time ? ` – ${e.end_time.slice(0, 5)}` : ""}
+                          <Calendar aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          {format(parseISO(e.event_date), "EEEE, MMMM d, yyyy")}
                         </p>
-                      )}
-                      {e.location && (
-                        <p className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" /> {e.location}
-                        </p>
-                      )}
+                        {timeRange && (
+                          <p className="flex items-center gap-1">
+                            <Clock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                            {timeRange}
+                          </p>
+                        )}
+                        {e.location && (
+                          <p className="flex items-center gap-1">
+                            <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                            <span className="sr-only">Location: </span>
+                            {e.location}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      {e.event_type && <Badge variant="outline">{e.event_type}</Badge>}
+                      {e.sports?.name && <Badge variant="secondary">{e.sports.name}</Badge>}
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1">
-                    {e.event_type && <Badge variant="outline">{e.event_type}</Badge>}
-                    {e.sports?.name && <Badge variant="secondary">{e.sports.name}</Badge>}
+                  {e.description && <p className="text-sm text-muted-foreground">{e.description}</p>}
+                  <div role="group" aria-label={`RSVP for ${e.title}`} className="flex flex-wrap gap-2">
+                    {RSVP_OPTIONS.map((o) => (
+                      <Button
+                        key={o.value}
+                        size="sm"
+                        className="min-h-11 min-w-[5.5rem]"
+                        variant={status === o.value ? "default" : "outline"}
+                        aria-pressed={status === o.value}
+                        disabled={savingId === e.id}
+                        onClick={() => setRsvp(e.id, o.value)}
+                      >
+                        {o.label}
+                      </Button>
+                    ))}
                   </div>
-                </div>
-                {e.description && <p className="text-sm text-muted-foreground">{e.description}</p>}
-                <div className="flex flex-wrap gap-2">
-                  {(["going", "maybe", "not_going"] as RsvpStatus[]).map((s) => (
-                    <Button
-                      key={s}
-                      size="sm"
-                      variant={status === s ? "default" : "outline"}
-                      disabled={savingId === e.id}
-                      onClick={() => setRsvp(e.id, s)}
-                    >
-                      {s === "going" ? "Going" : s === "maybe" ? "Maybe" : "Can't go"}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+                </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );
