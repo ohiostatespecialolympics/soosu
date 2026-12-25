@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMemberSession } from "@/hooks/useMemberSession";
@@ -7,6 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function MemberProfile() {
   const { user, profile, refreshProfile } = useMemberSession();
@@ -18,6 +30,27 @@ export default function MemberProfile() {
     can_drive_seats: "4",
   });
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
+
+  const deleteAccount = async () => {
+    setDeleting(true);
+    const { data, error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+    if (error || !data?.deleted) {
+      let description = error?.message || "Please try again.";
+      const ctx = (error as { context?: Response } | null)?.context;
+      if (ctx && typeof ctx.json === "function") {
+        const body = await ctx.json().catch(() => null);
+        if (body?.error) description = body.error;
+      }
+      setDeleting(false);
+      toast({ title: "Could not delete account", description, variant: "destructive" });
+      return;
+    }
+    await supabase.auth.signOut({ scope: "local" });
+    toast({ title: "Your account has been deleted" });
+    navigate("/");
+  };
 
   useEffect(() => {
     if (!profile) return;
@@ -82,7 +115,7 @@ export default function MemberProfile() {
         <h1 className="text-2xl font-semibold">Profile</h1>
         <p className="text-sm text-muted-foreground">
           {profile.onboarding_complete
-            ? "Update how officers and teammates can reach you."
+            ? "Update how club officers can reach you. Only officers can see your email and phone."
             : "Complete your profile to unlock the member portal."}
         </p>
       </div>
@@ -140,6 +173,44 @@ export default function MemberProfile() {
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : profile.onboarding_complete ? "Save changes" : "Finish setup"}
         </Button>
       </form>
+
+      <div className="border border-destructive/40 rounded-lg p-5 space-y-3">
+        <div>
+          <h2 className="text-base font-semibold">Delete account</h2>
+          <p className="text-sm text-muted-foreground">
+            This permanently deletes your account, profile, sign-ups, RSVPs and rides. It can't be undone.
+          </p>
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button type="button" variant="destructive" className="w-full" disabled={deleting}>
+              {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete my account"}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Your account, profile, sport sign-ups, RSVPs and rides will be permanently deleted.
+                Reimbursement records stay with the club treasurer. This can't be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(e) => {
+                  e.preventDefault();
+                  deleteAccount();
+                }}
+                disabled={deleting}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete account"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   );
 }

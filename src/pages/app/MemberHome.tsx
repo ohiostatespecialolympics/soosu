@@ -96,7 +96,7 @@ export default function MemberHome() {
         locIds.length
           ? supabase.from("pickup_locations").select("id, name").in("id", locIds)
           : Promise.resolve({ data: [] as { id: string; name: string }[] }),
-        supabase.from("profiles").select("user_id, full_name").in("user_id", driverIds),
+        supabase.rpc("get_driver_names", { _user_ids: driverIds }),
       ]);
 
       const eventMap = Object.fromEntries((evs || []).map((e) => [e.id, e]));
