@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import LoadingState from "@/components/app/LoadingState";
 import { parseSeats } from "@/lib/member";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function MemberProfile() {
-  const { user, profile, refreshProfile } = useMemberSession();
+  const { user, profile, refreshProfile } = useMember();
   const { toast } = useToast();
   const [form, setForm] = useState({
     full_name: "",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +11,7 @@ import LoadingState from "@/components/app/LoadingState";
 type Sport = Tables<"sports">;
 
 export default function MemberSports() {
-  const { user } = useMemberSession();
+  const { user } = useMember();
   const { toast } = useToast();
   const [sports, setSports] = useState<Sport[]>([]);
   const [enrolled, setEnrolled] = useState<Set<string>>(new Set());

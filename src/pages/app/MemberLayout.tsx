@@ -22,7 +22,8 @@ const NAV_ICONS = {
 export default function MemberLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, profile, loading, portalAccess } = useMemberSession();
+  const session = useMemberSession();
+  const { user, profile, loading, portalAccess } = session;
   const [mobileOpen, setMobileOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const asideRef = useRef<HTMLElement>(null);
@@ -92,6 +93,11 @@ export default function MemberLayout() {
         className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-background border-r border-border flex flex-col transition-[transform,visibility] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible lg:translate-x-0"
         }`}
+        style={{
+          paddingTop: "env(safe-area-inset-top)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+          paddingLeft: "env(safe-area-inset-left)",
+        }}
       >
         <div className="p-4 border-b border-border flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -154,7 +160,17 @@ export default function MemberLayout() {
       </aside>
 
       {/* While the phone menu is open, VoiceOver stays inside it. */}
-      <div className="flex-1 flex flex-col min-w-0" aria-hidden={mobileOpen || undefined}>
+      {/* The app draws edge to edge on iPhone, so keep the header clear of the notch and home bar. */}
+      <div
+        className="flex-1 flex flex-col min-w-0"
+        aria-hidden={mobileOpen || undefined}
+        style={{
+          paddingTop: "env(safe-area-inset-top)",
+          paddingBottom: "env(safe-area-inset-bottom)",
+          paddingLeft: "env(safe-area-inset-left)",
+          paddingRight: "env(safe-area-inset-right)",
+        }}
+      >
         <header className="min-h-14 border-b border-border bg-background flex items-center justify-between px-2 sm:px-4">
           <Button
             ref={menuButtonRef}
@@ -189,7 +205,7 @@ export default function MemberLayout() {
               <Button className="min-h-11" onClick={() => navigate("/app/profile")}>Complete profile</Button>
             </div>
           ) : (
-            <Outlet context={{ user, profile, portalAccess }} />
+            <Outlet context={session} />
           )}
         </main>
       </div>

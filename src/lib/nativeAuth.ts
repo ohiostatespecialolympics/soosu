@@ -169,17 +169,68 @@ async function signInWithNativeGoogle(retry = false): Promise<void> {
 }
 
 async function signInWithNativeApple() {
+  // Apple gets the SHA-256 of the nonce; Supabase gets the raw value and checks it
+  // against the token, so a stolen ID token can't be replayed.
+  const { rawNonce, nonceDigest } = await getNoncePair();
+
   await SocialLogin.initialize({ apple: {} });
   const { result } = await SocialLogin.login({
     provider: "apple",
-    options: { scopes: ["email", "name"] },
+    options: { scopes: ["email", "name"], nonce: nonceDigest },
   });
   if (!result.idToken) throw new Error("Apple did not return an ID token");
+
   const { error } = await supabase.auth.signInWithIdToken({
     provider: "apple",
     token: result.idToken,
+    nonce: rawNonce,
   });
   if (error) throw error;
+
+  // Apple only shares the person's name on their first sign-in and never puts it in
+  // the ID token, so save it now. Otherwise the profile falls back to the email prefix
+  // and App Review flags asking for a name Apple already provided.
+  const fullName = [result.profile?.givenName, result.profile?.familyName]
+    .filter((part): part is string => !!part && !!part.trim())
+    .join(" ")
+    .trim();
+  if (fullName) await saveAppleName(fullName);
+}
+
+async function saveAppleName(fullName: string) {
+  try {
+    const { data } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+    const userId = data.user?.id;
+    if (!userId) return;
+    // Only fill the name while the member hasn't finished their profile yet, so we never
+    // overwrite a name they typed themselves.
+    await supabase
+      .from("profiles")
+      .update({ full_name: fullName })
+      .eq("user_id", userId)
+      .eq("onboarding_complete", false);
+  } catch (err) {
+    console.warn("Could not save Apple name", err);
+  }
+}
+
+/** True when the person closed the Apple or Google sheet themselves. */
+export function isAuthCancelError(err: unknown) {
+  const e = err as { code?: string; message?: string } | null;
+  if (e?.code === "USER_CANCELLED") return true;
+  const message = String(e?.message ?? "").toLowerCase();
+  return message.includes("canceled") || message.includes("cancelled");
+}
+
+/**
+ * Native Google sign-in needs OAuth client IDs baked in at build time. Without them the
+ * button can only show an error, so hide it instead of letting App Review tap a dead end.
+ */
+export function isGoogleSignInAvailable() {
+  if (!Capacitor.isNativePlatform()) return true;
+  if (!GOOGLE_WEB_CLIENT_ID) return false;
+  if (Capacitor.getPlatform() === "ios" && !GOOGLE_IOS_CLIENT_ID) return false;
+  return true;
 }
 
 export async function signInWithOAuthProvider(provider: Provider) {

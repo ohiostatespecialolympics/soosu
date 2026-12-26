@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Calendar, Car, MapPin, Clock, Trophy, MessageSquare } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { firstName, formatTime, pickNextRide, pluralize } from "@/lib/member";
@@ -27,7 +27,7 @@ interface NextRide {
 }
 
 export default function MemberHome() {
-  const { user, profile } = useMemberSession();
+  const { user, profile } = useMember();
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
   const [sports, setSports] = useState<string[]>([]);
   const [nextRide, setNextRide] = useState<NextRide | null>(null);

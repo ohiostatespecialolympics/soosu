@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Calendar, Clock, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,7 +22,7 @@ import {
 type EventRow = Tables<"events"> & { sports?: { name: string } | null };
 
 export default function MemberSchedule() {
-  const { user } = useMemberSession();
+  const { user } = useMember();
   const { toast } = useToast();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [rsvps, setRsvps] = useState<Record<string, RsvpStatus>>({});

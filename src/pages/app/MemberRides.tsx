@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { format, parseISO } from "date-fns";
 import { Car, Clock, Loader2, MapPin, Plus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMemberSession } from "@/hooks/useMemberSession";
+import { useMember } from "@/hooks/useMemberSession";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,7 +28,7 @@ interface RideView extends Ride {
 }
 
 export default function MemberRides() {
-  const { user, profile } = useMemberSession();
+  const { user, profile, refreshProfile } = useMember();
   const { toast } = useToast();
   const [events, setEvents] = useState<Event[]>([]);
   const [rides, setRides] = useState<RideView[]>([]);
@@ -124,6 +124,7 @@ export default function MemberRides() {
     }
     if (!profile?.is_driver) {
       await supabase.from("profiles").update({ is_driver: true, can_drive_seats: seats }).eq("user_id", user.id);
+      await refreshProfile();
     }
     toast({ title: "Ride posted" });
     setDialogOpen(false);
