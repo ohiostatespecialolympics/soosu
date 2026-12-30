@@ -9,78 +9,122 @@ const Privacy = () => {
           Privacy Policy
         </h1>
         <p className="font-montserrat text-sm text-muted-foreground mb-12">
-          Last updated: June 7, 2026
+          Last updated: December 30, 2026
         </p>
 
         <div className="space-y-10 font-montserrat text-muted-foreground leading-relaxed">
           <section>
             <h2 className="font-display text-2xl font-medium text-foreground mb-3 tracking-tight">Introduction</h2>
             <p>
-              Special Olympics at The Ohio State University ("we," "us," or "our") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and safeguard your information when you visit our website at soosu.org (the "Site"), use our services, or interact with us.
+              Special Olympics at The Ohio State University ("we," "us," or "our") respects your privacy. This Privacy Policy explains what information we collect, how we use it, who can see it, and how you can delete it when you use our website at soosu.org (the "Site") or the Special Olympics at Ohio State mobile app (the "App").
             </p>
           </section>
 
           <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Information We Collect</h2>
-            <p className="mb-3">We may collect the following types of information:</p>
+            <p className="mb-3">
+              We collect the following types of information:
+            </p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>
-                <strong className="text-foreground">Contact Information:</strong> When you submit a message through our contact form, we collect your name, email address, subject, and message content. This data is processed through Formspree and sent to our team.
+                <strong className="text-foreground">Account Information:</strong> When you create an account in the App or on the Site, we collect your email address and sign-in details through Supabase, which handles sign-in for us. If you sign in with Apple or Google, we receive the name and email address you authorize that service to share, and Google may also share your profile picture. If you use Apple's "Hide My Email," we receive a relay address instead of your own.
               </li>
               <li>
-                <strong className="text-foreground">Account Information:</strong> If you create an account to access our admin portal, we collect your email address and authentication credentials through Supabase Auth. If you sign in with Google, we receive your Google profile information (name, email, and profile picture) as authorized by you.
+                <strong className="text-foreground">Profile Information:</strong> Your full name and, if you choose to add them, your phone number, whether you can drive others, and how many seats you have.
               </li>
               <li>
-                <strong className="text-foreground">Event & Volunteer Data:</strong> When you register for events, sign up to volunteer, or express interest in joining, we may collect your name, email, phone number, and any other details necessary to coordinate participation.
+                <strong className="text-foreground">Club Activity:</strong> The sports you sign up for, your RSVPs to events, the rides you offer or join (including the pickup details and any note you write), and the notifications sent to you.
               </li>
               <li>
-                <strong className="text-foreground">Donation Information:</strong> If and when online donations are enabled, payment information is collected and processed by our third-party payment processor. We do not store full credit card details on our servers.
+                <strong className="text-foreground">Safety Reports and Blocks:</strong> If you report a ride, we keep your report, the reason you gave, and a copy of what the ride said. If you block someone, we keep that choice so we can apply it.
               </li>
               <li>
-                <strong className="text-foreground">Automatically Collected Information:</strong> We use Vercel Analytics and Google Analytics to collect standard web log information such as your browser type, device type, IP address (anonymized where possible), pages visited, and time spent on the Site. This helps us understand how visitors use our website and improve the experience.
+                <strong className="text-foreground">Officer Records:</strong> For club officers, the position you hold, tasks assigned to you, any photo or biography added to our leadership page, and any reimbursement requests and receipts you submit.
+              </li>
+              <li>
+                <strong className="text-foreground">Contact Information:</strong> When you use our contact form, we collect your name, email address, subject, and message. This is processed through Formspree and sent to our team.
+              </li>
+              <li>
+                <strong className="text-foreground">Donation Information:</strong> Online donations are processed by Stripe. We do not store full credit card details on our servers.
+              </li>
+              <li>
+                <strong className="text-foreground">Usage Information:</strong> We use Vercel Analytics and Speed Insights to collect information such as the pages viewed, device type, browser type, and how quickly pages load. If crash reporting is turned on, we also receive details of errors in the App, with email addresses and phone numbers removed.
               </li>
             </ul>
+            <p className="mt-3">
+              The App does not collect your precise location or your contacts. It uses your camera or photo library only when you choose a photo to upload.
+            </p>
           </section>
 
           <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">How We Use Your Information</h2>
-            <p className="mb-3">We use the information we collect to:</p>
+            <p className="mb-3">
+              We use the information we collect to:
+            </p>
             <ul className="list-disc list-inside space-y-2 ml-1">
-              <li>Respond to your inquiries and communicate with you about events, volunteer opportunities, and organization updates.</li>
-              <li>Manage your account and provide access to admin tools (for authorized student leaders).</li>
-              <li>Coordinate event registration, volunteer scheduling, and athlete support activities.</li>
-              <li>Process donations and send acknowledgments or receipts.</li>
-              <li>Analyze website usage and improve our Site, services, and outreach.</li>
+              <li>Run your account and the member portal, including schedules, sport sign-ups, RSVPs, and rides.</li>
+              <li>Let club officers contact you about practices, events, and changes.</li>
+              <li>Send notifications in the App and, for some updates, by email.</li>
+              <li>Review reports and keep members safe, including removing rides or suspending accounts.</li>
+              <li>Respond to your inquiries.</li>
+              <li>Process donations and officer reimbursements, and keep the club's financial records.</li>
+              <li>Understand how the Site and App are used, fix problems, and improve them.</li>
               <li>Comply with legal obligations and enforce our terms.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Who Can See Your Information</h2>
+            <ul className="list-disc list-inside space-y-2 ml-1">
+              <li>
+                <strong className="text-foreground">Club officers:</strong> Officers with roster access can see members' names, email addresses, and phone numbers, and the reports members send, so they can coordinate the club and keep it safe.
+              </li>
+              <li>
+                <strong className="text-foreground">Other members:</strong> Other members cannot see your email address or phone number. If you offer a ride, members can see your name, the pickup details, your note, and how many seats are open. We do not tell someone that you reported or blocked them.
+              </li>
+              <li>
+                <strong className="text-foreground">Service providers:</strong> The companies listed below process information to provide their services to us.
+              </li>
             </ul>
           </section>
 
           <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Cookies and Tracking Technologies</h2>
             <p>
-              Our Site uses cookies and similar technologies to enhance your browsing experience, analyze traffic, and understand how you interact with our content. You can control cookies through your browser settings. Disabling cookies may affect certain features of the Site.
+              We use cookies and similar storage in your browser or in the App to keep you signed in and remember your settings, such as accessibility choices. You can control cookies through your browser settings. Disabling them may affect certain features. We do not use your information for advertising or track you across other companies' apps and websites.
             </p>
           </section>
 
           <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Third-Party Services</h2>
-            <p className="mb-3">We rely on trusted third-party providers to operate our services. These include:</p>
+            <p className="mb-3">
+              We rely on these providers to operate our services. Each one's use of information is governed by its own privacy policy.
+            </p>
             <ul className="list-disc list-inside space-y-2 ml-1">
               <li>
-                <strong className="text-foreground">Supabase</strong> — for database hosting, authentication, and serverless functions. Data stored in Supabase is subject to Supabase's Privacy Policy and security practices.
+                <strong className="text-foreground">Supabase:</strong> database hosting, sign-in, and server functions.
               </li>
               <li>
-                <strong className="text-foreground">Formspree</strong> — for processing contact form submissions. Information sent through our contact form is handled in accordance with Formspree's privacy practices.
+                <strong className="text-foreground">Vercel:</strong> web hosting and analytics.
               </li>
               <li>
-                <strong className="text-foreground">Vercel</strong> — for web hosting and analytics. Vercel may process IP addresses and related metadata for performance and security purposes.
+                <strong className="text-foreground">Apple and Google:</strong> optional sign-in.
               </li>
               <li>
-                <strong className="text-foreground">Google</strong> — for OAuth authentication and analytics. Google's use of information is governed by the Google Privacy Policy.
+                <strong className="text-foreground">Resend:</strong> email notifications.
+              </li>
+              <li>
+                <strong className="text-foreground">Formspree:</strong> contact form messages.
+              </li>
+              <li>
+                <strong className="text-foreground">Stripe:</strong> online donations.
+              </li>
+              <li>
+                <strong className="text-foreground">Sentry:</strong> App error reports, if crash reporting is turned on.
               </li>
             </ul>
             <p className="mt-3">
-              We do not sell, rent, or trade your personal information to third parties for marketing purposes.
+              We do not sell, rent, or trade your personal information.
             </p>
           </section>
 
@@ -92,9 +136,22 @@ const Privacy = () => {
           </section>
 
           <section>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Deleting Your Account</h2>
+            <p>
+              You can delete your account at any time in the App or on the Site. Open <strong className="text-foreground">Profile</strong> and choose <strong className="text-foreground">Delete my account</strong>. This permanently deletes your account, profile, the club roster entry linked to it, sport sign-ups, RSVPs, rides you offered or joined, notifications, officer positions, blocks, and reports about you.
+            </p>
+            <p className="mt-3">
+              We keep reimbursement requests, budgets, and receipts that officers submitted, because the club needs them for its financial records. A report you sent about someone else stays with our officers without your name on it.
+            </p>
+            <p className="mt-3">
+              A roster entry or leadership page listing that an officer added by hand may remain. To have it removed, or to ask us to delete any other information, email <a href="mailto:legal@soosu.org" className="text-primary hover:underline a11y-contrast:underline">legal@soosu.org</a>.
+            </p>
+          </section>
+
+          <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Data Retention</h2>
             <p>
-              We retain your personal information for as long as necessary to fulfill the purposes outlined in this Privacy Policy, unless a longer retention period is required or permitted by law. Contact form submissions and event registrations are typically retained for the duration of the academic year plus one additional year for record-keeping, after which they may be anonymized or deleted.
+              We keep account and profile information until you delete your account, unless a longer period is required or permitted by law. Contact form submissions and event records are typically retained for the duration of the academic year plus one additional year for record-keeping, after which they may be anonymized or deleted.
             </p>
           </section>
 
@@ -116,7 +173,7 @@ const Privacy = () => {
           <section>
             <h2 className="font-display text-2xl font-medium tracking-tight text-foreground mb-3">Children's Privacy</h2>
             <p>
-              Our Site is not directed to children under 13, and we do not knowingly collect personal information from children under 13. If you believe we have inadvertently collected such information, please contact us immediately so we can delete it.
+              The Site and the App are not directed to children under 13, and we do not knowingly collect personal information from children under 13. If you believe we have inadvertently collected such information, please contact us immediately so we can delete it.
             </p>
           </section>
 
